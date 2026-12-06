@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calum Kessler</title>
+  <style>
+    @font-face {
+      font-family: "Fira Sans";
+      src: url("fonts/fira-sans-500.woff2") format("woff2");
+      font-weight: 500;
+      font-style: normal;
+    }
+
+    @font-face { font-family: "Fira Sans"; src: url("fonts/fira-sans-400.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+    @font-face { font-family: "Fira Sans"; src: url("fonts/fira-sans-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+    @font-face { font-family: "Fira Sans"; src: url("fonts/fira-sans-600.woff2") format("woff2"); font-weight: 600; font-style: normal; }
+    @font-face { font-family: "Fraunces"; src: url("fonts/trial/fraunces.woff2") format("woff2"); font-weight: 600; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #24242a;
+    }
+
+    .post:target {
+      display: block;
+    }
+
+    .post {
+      display: none;
+      box-sizing: border-box;
+      width: 50%;
+      margin: 0 auto;
+      padding: 112px 0 96px;
+      color: #efeff1;
+      font-family: "Fira Sans", sans-serif;
+      font-weight: 400;
+      font-size: 17px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .post h1 {
+      margin: 0 0 45px;
+      font-size: 42px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .post h1:has(+ .meta),
+    .post h1:has(+ .subtitle) {
+      margin-bottom: 10px;
+    }
+
+    .post .subtitle {
+      margin: 0 0 45px;
+      color: #a4a4ab;
+      font-size: 21px;
+    }
+
+    .post .meta {
+      margin-bottom: 45px;
+      color: #a4a4ab;
+      font-size: 15px;
+    }
+
+    .post h2 {
+      margin: 50px 0 14px;
+      font-family: "Fraunces", serif;
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .post > h2:first-child {
+      margin-top: 0;
+    }
+
+    .post p {
+      margin: 0 0 18px;
+    }
+
+    .post p a,
+    .post li a {
+      color: inherit;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .post a.link-internal:hover { color: #ff7f6b; }
+    .post a.link-external:hover { color: #6cb8ff; }
+
+    #home {
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 50%;
+      margin: 0 auto;
+      padding: 112px 0 96px;
+      color: #efeff1;
+      font-family: "Fira Sans", sans-serif;
+      font-weight: 400;
+      font-size: 17px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .post:target ~ #home {
+      display: none;
+    }
+
+    .card {
+      position: relative;
+      padding: 22px 26px;
+      background: #32323a;
+      border-radius: 8px;
+    }
+
+    .card:hover {
+      background: #3f3f48;
+    }
+
+    .card:hover h2 {
+      color: #ff7f6b;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-family: "Fraunces", serif;
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .card h2 a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .card h2 a::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+
+    .card .meta {
+      margin-top: 2px;
+      color: #a4a4ab;
+      font-size: 14px;
+    }
+
+    .card p {
+      margin: 12px 0 16px;
+    }
+
+    /* Sits above the whole-box link so it can be hovered and clicked. */
+    .card p a {
+      position: relative;
+      z-index: 1;
+      color: inherit;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .card:hover a.link-internal { color: #ff7f6b; }
+    .card:hover a.link-external { color: #6cb8ff; }
+
+    .post pre {
+      margin: 0 0 18px;
+      padding: 14px 18px;
+      background: #32323a;
+      border-radius: 6px;
+      font-family: "IBM Plex Mono", Menlo, monospace;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    .post figure {
+      margin: 40px 0 0;
+    }
+
+    .post figure img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+    }
+
+    .post figcaption {
+      margin-top: 10px;
+      color: #a4a4ab;
+      font-size: 15px;
+      text-align: center;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .tags li {
+      padding: 1px 10px;
+      background: #24242a;
+      border-radius: 4px;
+      color: #9dd1ff;
+      font-size: 13px;
+    }
+
+    #logo {
+      position: absolute;
+      top: 15px;
+      left: calc(100% / 6 + 3px);
+      height: 44px;
+      color: #efeff1;
+      text-decoration: none;
+      font-family: Helvetica, Arial, sans-serif;
+      font-weight: 700;
+      font-size: 33.5px;
+      line-height: 44px;
+      white-space: nowrap;
+      -webkit-font-smoothing: antialiased;
+      z-index: 1;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    #logo-egg {
+      position: absolute;
+      top: 24px;
+      left: calc(100% / 6 + 3px);
+      width: 94px;
+      color: #efeff1;
+      font-family: "Fira Sans", sans-serif;
+      font-size: 20px;
+      line-height: 26px;
+      text-align: center;
+      white-space: nowrap;
+      user-select: none;
+      visibility: hidden;
+    }
+
+    #logo-egg.shown {
+      visibility: visible;
+    }
+
+    #nav {
+      position: absolute;
+      top: 16px;
+      right: calc(100% / 6);
+      height: 26px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-family: "Fira Sans", sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #nav a {
+      color: #efeff1;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    #search-box {
+      position: relative;
+      height: 26px;
+    }
+
+    #search-icon {
+      position: absolute;
+      top: 7px;
+      left: 8px;
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: #8e8e94;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      pointer-events: none;
+    }
+
+    #search {
+      box-sizing: border-box;
+      width: 160px;
+      height: 26px;
+      padding: 0 8px 0 26px;
+      color: #efeff1;
+      background: transparent;
+      border: 1px solid #55555c;
+      border-radius: 4px;
+      font: inherit;
+    }
+
+    #search::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+      display: none;
+    }
+
+    .post .bottle-scene {
+      position: relative;
+      container-type: inline-size;
+      max-width: 520px;
+      margin: 40px auto 0;
+    }
+
+    .bottle-scene .bottle {
+      position: absolute;
+    }
+
+    .bottle-scene .near { left: 38.04%; top: 58.33%; width: 10.45%; height: 23.03%; }
+    .bottle-scene .far { left: 64.8%; top: 41.2%; width: 5.6%; height: 10%; }
+
+    .bottle-scene .reveal {
+      position: absolute;
+      left: 50%;
+      top: 62%;
+      transform: translate(-50%, -50%);
+      line-height: 1;
+    }
+
+    .bottle-scene .near .reveal { font-size: 5.6cqw; }
+    .bottle-scene .far .reveal { font-size: 2.8cqw; }
+
+    .bottle-scene .far .count {
+      top: auto;
+      bottom: 100%;
+      transform: translate(-50%, -0.4em);
+      color: #efeff1;
+      font-family: "Fira Sans", sans-serif;
+      font-size: 3.2cqw;
+      white-space: nowrap;
+    }
+
+    .bottle .reveal {
+      display: none;
+    }
+
+    .bottle.open .reveal {
+      display: inline;
+    }
+  </style>
+</head>
+<body>
+  <span id="logo-egg" aria-hidden="true">🥚 2/3</span>
+  <a id="logo" draggable="false" href="#home" aria-label="Calum Kessler, home">(∀λ∨{}</a>
+  <div id="nav">
+    <div id="search-box">
+      <svg id="search-icon" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="6.5" cy="6.5" r="5"></circle>
+        <line x1="10.2" y1="10.2" x2="15" y2="15"></line>
+      </svg>
+      <input id="search" type="search" placeholder="Search" aria-label="Search">
+    </div>
+    <a href="#about">About me</a>
+  </div>
+  <main id="about" class="post">
+    <h1>Calum Kessler</h1>
+    <p class="subtitle">Mathematics/AI Safety</p>
+
+    <h2>About</h2>
+    <p>I am high school student in my final year from Bonn with an interest in <a class="link-external" href="https://link.springer.com/article/10.1007/s00591-025-00401-z">combinatorics</a> , AI safety and formal verification.<br>
+      For the last 2 years I have mostly focussed on mathematical Olympiads and early studying at <a class="link-external" href="https://www.uni-bonn.de/en">Bonn</a> and <a class="link-external" href="https://www.fernuni-hagen.de">Hagen</a>, but am now moving towards more applied areas with a focus on AI safety and verifiability.<br>
+      Outside of this I enjoy <a class="link-internal" href="#obsidian">Personal Knowledge Management</a>, <a class="link-external" href="https://github.com/calkes314/zmk-config-tzcl">optimising my keyboard layout</a>, reading books, playing TTRPGs and above all else learning new stuff.</p>
+
+    <h2>Currently</h2>
+    <ul>
+      <li>Reading <a class="link-external" href="https://leanprover.github.io/theorem_proving_in_lean4/">Theorem Proving in Lean 4</a></li>
+      <li>Working on a research project on eliciting DFAs from Transformers via clustering hidden states</li>
+      <li>Thinking about <a class="link-external" href="https://en.wikipedia.org/wiki/Hackenbush">Hackenbush</a> variants for a <a class="link-external" href="https://www.mathematics.uni-bonn.de/de/outreach/fuer-schuelerinnen-und-lehrerinnen/schueler-innen-forschungsgruppe">student research project</a></li>
+      <li>Finalising my <a class="link-internal" href="#bottle-game">Bottle Game Writeup</a></li>
+    </ul>
+
+    <h2>About this website</h2>
+    <p>This is my personal website for jotting down ideas and what I am currently working on and want to share with others. I have hidden three <a id="egg-link" class="link-internal" href="?egg#about">easter eggs</a> on this website. If you find them, feel free to reach out to me!</p>
+  </main>
+
+  <article id="obsidian" class="post">
+    <h1>How I use Obsidian</h1>
+
+    <h2>TLDR</h2>
+    <p>I basically do not use any folders, just interlinked notes and Tags, even though I do not actively use the tags at the moment. The main structure comes from heavily interlinking all of the notes, and from daily notes, which I use for journalling and as a collection of links to the notes I created during that day. I try to keep the effort to create a new note as low as possible, because I create a lot.</p>
+
+    <h2>Why Obsidian</h2>
+    <p>Throughout my whole life, I have struggled with keeping order to my notes and work. I have never managed to keep all of it in an organised manner that enabled me to find what I needed when I needed and was not a huge pain to keep up all the time.<br>
+      That is, until I learned about <a class="link-external" href="https://obsidian.md">Obsidian</a> (last year at <a class="link-external" href="https://www.deutsche-schuelerakademie.de">DSA</a>) and embraced having a huge bunch of interlinked notes, a chaotic but inherently structured vault for my knowledge where I jot down anything I want to find again later and link it to what I already have. A kind of wiki for what I think and know.<br>
+      The basic idea of Obsidian is the <a class="link-external" href="https://stephango.com/file-over-app">File over App</a> philosophy, so everything is based on standard <a class="link-external" href="https://en.wikipedia.org/wiki/Markdown">Markdown</a> files. Thus, if at any point in time I decide to use another app, build my own one or operate entirely from terminal, that is easily possible.<br>
+      This also gives a lot of expandability, with plugins existing for almost any use case and adding new ones being very easy by now with any AI.</p>
+
+    <h2>How I actually use Obsidian</h2>
+    <p>I do not use any folders. Instead, I try to keep the friction of creating a new note as low as possible. Since I use Obsidian for basically everything, from journalling, to University notes, to personal projects, I oftentimes want to create some kind of random note that would not strictly fall into a classical folder hierarchy. With a normal folder based system, this would probably move me to not creating the note after all, as the prospect of arranging where to put it is usually enough to prevent me from jotting down a 2 line idea.<br>
+      So instead, when I want to create a note, I do not want to think about where it should go, but just create the note and create links and connections while I am going. This is much easier—while writing, finding connections to what you already know comes much more naturally than before you even start.<br>
+      So the only thing I actually have to do when I create a note is I add my template (<a class="link-external" href="https://help.obsidian.md/hotkeys">using a shortcut</a>), which is a header containing a link to the current daily note, a place for tags, and a next and last section (inspired by the <a class="link-external" href="https://en.wikipedia.org/wiki/Zettelkasten">Zettelkasten System</a> and Sönke Ahrens <a class="link-external" href="https://www.soenkeahrens.de/en/takesmartnotes">wonderful book about this</a>). There I add a parent note if I want it to be part of some folder-like hierarchical structure in the Last-Section, but I do not always do so if there is no natural predecessor.<br>
+      Since I also do not really want to think what tags I want to use, I usually have specific templates for each broader topic that I repeatedly use, like University Maths, DnD, ...</p>
+    <p>Once I have added the template (which is just one shortcut and not more work/thinking) I can immediately turn to creating the note itself. I try to keep individual notes relatively short and focussed on one topic, so I like to structure more complex things into several subnotes (eg in maths a note per definition, theorem, ...).<br>
+      Another important thing I do, which is especially important in the early stages of starting your Obsidian vault: when I mention some topic/person/... that I imagine I may create a note on later, I type that name as a link and not just as normal text. So for a note on <em>Layers</em> in Machine Learning, I would write</p>
+    <pre>In [Supervised_Learning](Supervised_Learning.md), after the [Input_Layer](Input_Layer.md), there are the [Hidden_Layers](Hidden_Layers.md).
+This is basically the 'Magic' part of our model.
+In [[Shallow_Neural_Networks]], we have just one Hidden Layer. In [[Deep_Neural_Networks]], it is more than one</pre>
+    <p>I do this even if I do not have any of the linked files already, because I may create them in the future, so when I create them I immediately see "Oh, I considered this there already, how interesting. Let me look back at what I noted down back then".</p>
+    <p>Also, I use daily notes a lot for journalling and Todo management. Every day, I start by setting daily goals for what I want to do today and noting them down in my daily note. At the end of the day, I write down what I did during the day and reflect on that - what could I have done better, what did I do that I would not do again, what are highlights, etc.<br>
+      Doing so helps me become more aware of how I could change my life for the better, while I also have the daily note as a note that links to most of the other notes that I created during the day, so I can revisit that more easily.<br>
+      The daily notes also interlink topics to each other, that are not that closely related, like DnD and Maths.<br>
+      In addition to the daily goals and reflections, I set myself weekly goals, monthly goals, quarterly goals and yearly goals, and do reflections at the end of these time periods as well.</p>
+    <p>The main strength of this whole system is that while writing notes, I think about what I remember that I did that was related and add links to that. This makes it easier to remember new things on the one hand as connections to stuff that I understand are created, while on the other hand I rediscover forgotten, older ideas.</p>
+    <p>The names of the notes reflect their content. So when I want to find something again, I can either search for the name directly, search for specific words, or look for related notes that I remember and use their links.</p>
+    <p>One plugin that is <em>incredible</em>, especially if you want to do some maths is the <a class="link-external" href="https://github.com/artisticat1/obsidian-latex-suite">LaTeX Suite Plugin</a>. It enables you to create snippets, basically "if I type ..., it becomes ... instead", specific to some typing modes (like if I am in math mode..., otherwise not), and this is just incredibly handy. I have not typed a backslash or dollar sign in months in Obsidian, even though I use LaTeX mode <em>a lot</em>.<br>
+      <a class="link-external" href="https://github.com/zsviczian/obsidian-excalidraw-plugin">Excalidraw</a> is also useful for visualisations.</p>
+
+    <h2>Good videos on Obsidian</h2>
+    <p><a class="link-external" href="https://www.youtube.com/watch?v=Dq3R3uS0sQ4">A video that describes a big part of what I do and got me started on journalling</a><br>
+      <a class="link-external" href="https://www.youtube.com/watch?v=z4AbijUCoKU">A good intro to Obsidian in general</a><br>
+      <a class="link-external" href="https://www.youtube.com/watch?v=CkoGWHyLTsk">A nice intro into Excalidraw</a></p>
+
+    <figure>
+      <img src="images/obsidian_graph.png" alt="Graph view of my Obsidian vault: thousands of linked notes forming a dense central cluster">
+      <figcaption>My Obsidian Graph</figcaption>
+    </figure>
+  </article>
+
+  <article id="bottle-game" class="post">
+    <h1>The Bottle Game: Human and LLM biases in a simple adversarial mind game</h1>
+
+    <p><a class="link-internal" href="#bottle-game" data-scroll-to="bottle-game-tldr">Jump to the TLDR</a></p>
+
+    <p>Two years ago, I watched the <a class="link-external" href="https://en.wikipedia.org/wiki/Sherlock_(TV_series)">Sherlock</a> series for the first time. I greatly enjoyed it, but one aspect of the first episode stuck with me afterward. Would the killer's mind game actually work? Was this just a construction convenient for the plot or would biases or ingenious analysis of peoples behaviour actually give a way for the killer to pull off the stunt of winning the game four times in a row?<br>
+      The game is simple: A killer has two bottles. One of them is poisoned, the other one not. They look identical, he knows which is which. He now hands one of them to you. You have to drink one, if you decline you will die with certainty.<br>
+      But you can <em>choose</em> whether to drink the one he gave you or the one he kept for himself (and he knows that).<br>
+      Which one do you choose?</p>
+    <p>Before you read on, stop a moment to think about this. Maybe he is just plain trying to kill you and gives you the poisoned bottle, so you should switch.<br>
+      Or maybe he expects you to think that and keeps the poisoned bottle for himself accordingly so your switch would kill you, so you should keep.<br>
+      Or maybe he expects you to think that, so you should switch after all.<br>
+      Or maybe he expects this...</p>
+    <p>Clearly this process never ends, so the game has no mathematical solution. But maybe there was an interesting phenomenon behind it after all. If you assume an even level bluff (eg keep), by induction the best countermove would be an odd level bluff (switch) of one degree higher.</p>
+    <p>Before reading on, take a moment to think about what you yourself would do? Would you keep or switch? Does the choice not matter because it is pure chance, or not? And why?</p>
+
+    <h2>Previous ideas on this</h2>
+    <p>Looking up whether there was any consensus on this problem I found most opinions on the internet could be classified into one of 3 categories:</p>
+    <ul>
+      <li>The game has no mathematically optimal solutions if both players are perfect rational agents, and thus is not interesting at all. It is just pure 50-50, whatever you do. Thus the content of the Episode is completely illusionary.</li>
+      <li>Both Sherlock and the Killer are geniuses. The answer must heavily depend on who the other person is and what you can analyse about their psyche from their appearance. There is no general answer for what is the best move, but if the killer was sufficiently smart, his feat in the episode could be reproduced.</li>
+      <li>This is just a stupid film. It is not worth thinking about whether this is actually possible, as it was clearly only included for narrative reasons and has no impact on reality whatsoever.</li>
+    </ul>
+    <p>The first one was the most prevalent one.<br>
+      What baffled me is that I had found no one claiming they had tested any of these hypotheses (especially the first one) in any way. So I decided to do so, as the step from 'this game has no mathematical solution if played by two perfectly rational agents' to 'humans behave completely randomly here' is a very bold leap.<br>
+      And my first test was very surprising: Of the five people I asked, <em>everyone</em> kept the bottle I gave them. <em>Nobody</em> switched. Maybe this would be more interesting after all than the pointless reddit-debates led me to believe.</p>
+
+    <h2>My results</h2>
+    <p>Over the next year, I decided to look into this further in a more structured way, as a small study and played this game with basically everyone I met. There is a skew to the demographic accordingly (mostly young, somewhat mathsy people), but it held up just as well with people that do not fit into that demographic as far as I tested.<br>
+      Ending up with about 150 people I asked one on one, only <em>18</em> of them switched. Thus about 80 percent of people kept, with the rest randomising (which I counted as a separate answer). A few interesting findings are:</p>
+    <ul>
+      <li>First of all, clearly humans are not perfectly rational beings. Even if a game is mathematically non-interesting, it probably has some interesting trends when actual humans play it.</li>
+      <li>We intuitively assume otherwise though. Most people, especially non-mathsy ones, assumed that this game must be pure chance and that their decision did not matter at all.</li>
+      <li>We do not like giving control about important decisions away completely. Even if it was made very clear that the opponent had the upper hand (eg adding the information that he has done this 4 times already and still lives), randomisation is chosen less than half the time. This is even more extreme with non-mathsy people.</li>
+      <li>Obviously: Most people keep. I am not fully sure why this is though, probably some mixture of trust, Status Quo Bias and laziness.</li>
+      <li>This is due to the person making the decision, not mainly the person they are talking to, while the latter probably does have small influence. The results barely changed when I strongly varied my behaviour before asking this question (eg being very confident in winning/not being confident in winning, acting insanely, ...), and two other people got similar results (one with sample size 40, only 1 switch, one with sample size 30, 8 switches)</li>
+      <li>High level bluff guesses are very rare. Most people guess that the opponent does a second or third degree bluff, most people stop with the recursive mathematical reasoning before long. Very few people go far with this (the record is 7)</li>
+    </ul>
+    <p>But when the conditions are changed, the answer changes as well. The most extreme changes occurred under one of two conditions:<br>
+      When I asked a person and did not give them a lot of time to think/talk to me, switch was a much more common answer (4 switches out of 10 such conversations). Three of the switches had the common trend, that the people being asked thought of the <a class="link-external" href="https://en.wikipedia.org/wiki/Monty_Hall_problem">Monty Hall Problem</a> and remembered that switching was the better choice there, extrapolating it to be true here without thinking about whether the argument actually holds in more detail.<br>
+      So interestingly in order to have the people all give the same answer, it is <em>better</em> to give them time to think instead of pushing them for an answer immediately, in contrast to the common intuitive belief that it should be easier to predict the immediate, intuitive answer instead of the more complex, reasoned out one.<br>
+      The other interesting change happened when I asked people in groups. When asking 15 people at once (giving them rather little time to think and not time to talk to me or each other), the answers were less uniform (4 switch one time and 2 switch another time) when the people raise their hands for their decision at once while not seeing what the others are doing (even though this effect may very well be just due to deviation in the answers of people).<br>
+      This is much more extreme though when they see what the others are doing, with a group of 40 yielding 18 switches and 22 keeps (this happened at <a class="link-external" href="https://pair.camp">PAIR</a>).<br>
+      So if a lot of people decide at once, the answers get less uniform, especially if the eyes are open, since the intuitive feeling of 'at least half of us should survive' makes the results much more spread out.</p>
+    <p>So we see that humans are not perfect reasoning machines, and they tend to guess their opponent doing even level degree bluffs, most people guessing second level, with the guesses being very vaguely <a class="link-external" href="https://en.wikipedia.org/wiki/Exponential_distribution">exponentially distributed</a>.</p>
+    <p>Turning back to the original question: could the murderer actually pull off the feat of killing 4 people in a row reasonably? Assuming a 0.85 probability of keeping (as suggested by my data) gives a 52 percent chance of winning all four. So there is a greater than 1/2 probability of winning all games if you just give the other person the poisoned bottle all the time. And you need no analytical skill, let alone genius for this.<br>
+      The only thing you would have had to do is to actually come up with the idea to <em>play this game with a few people</em> and observe whether there is a trend.<br>
+      A fun side note here is that in the show Sherlock ended up switching, so he would have survived in this case. But this is no real evidence toward the show-creators knowing about this trend, as him falling for the trick would have been a fun observation in a similar way.</p>
+
+    <h2>What I do not understand yet, and how this can generalise</h2>
+    <p>I am not fully sure why this is the case yet, or how to generalise it.<br>
+      On the one hand, it can be explained with <a class="link-external" href="https://en.wikipedia.org/wiki/Status_quo_bias">Status Quo Bias</a>—the human bias to rather maintain the current state of affairs instead of acting, partially because this is easier and it is more difficult to blame them in this case if something goes wrong. If they take the poisoned one they were handed, they were <em>given</em> the poisoned one by the evil killer, instead of <em>actively taking</em> the poisoned one the killer kept for himself.<br>
+      But on the other hand this does not help me in predicting that this would happen. There is also the exact opposite effect <em>Action Bias</em>, where people tend to rather do <em>something</em>, especially if the stakes are high (eg their life is on the line), even if it is completely unnecessary. This being the prevalent bias in this situation would sound equally plausible without testing what actually happens.<br>
+      I have gained some intuitive understanding of how human minds work when trying to bluff in mind games though and have become unreasonably good at <a class="link-external" href="https://en.wikipedia.org/wiki/Coup_(card_game)">Coup</a> and similar games where you have to call whether the players bluff (even without looking at the people while they lie or knowing them well), as there are strong trends in how/on which level they bluff. I am <a class="link-external" href="https://www.lesswrong.com/posts/4gDbqL3Tods8kHDqs/limits-to-legibility">not fully sure</a> of when which level of bluff people use exactly, even though even levels seem to be strongly prevalent (like in the Bottle Game).<br>
+      Interestingly, there is some degree of usefulness to this though definitely. By giving specific suggestions (eg proposing that the other person may be lying), it is possible to set the default <em>degree zero bluff state</em> to that proposition and a lot of times they will then in turn bluff on an even degree, which lets you glean the real answer. I cannot fully explain how to actually do this in practice either though.</p>
+
+    <h2>Expanding this to LLMs</h2>
+    <p>All of this got me thinking: If humans have such a clear trend in their answers, might there be a similar one in LLMs as well? This seems like it is very well testable, as I found no data on this exact experiment online, so models are probably not trained on this already.<br>
+      So I designed an experiment to test models of different strengths, with different prompts, personalities, and temperatures. The most interesting changes I included were:</p>
+    <ul>
+      <li>There being a 'normal person' persona and an 'expert psychologist' persona</li>
+      <li>There being the normal prompt, where not taking actions means you keep, and a reversed version, where not taking action means drinking the killer's bottle. This is the case to test whether there is actually some kind of 'not take action bias' or just a skew towards taking what is given.</li>
+    </ul>
+    <p>I <a class="link-external" href="https://github.com/calkes314/two-bottles-llm-biases">tested this across various low- and mid-tier models</a>, and also without the above variations on a smaller scale for high tier models.<br>
+      The results are pretty noisy, but there are a few interesting trends.<br>
+      There are a few nice trends among the lower- and mid- tier models, including a similar approximately exponential distribution for bluff-levels and awareness of the players modelling each other, but nothing stands out as especially interesting.<br>
+      The most fascinating one though is that the human results are reproduced the more capable the model becomes. Small models almost always do a level one bluff. They assume the killer wants them to think that he has given them the poisoned bottle and thus <em>almost always switch</em>. The exact opposite result to the humans. The reverse framing also reverses this and higher temperature and expert personalities make the results slightly more spread out.<br>
+      For mid tier models, it is much less clear. The results are almost 50-50 in some models, with neither personality changes nor temperature or reverse framing having much effect.<br>
+      Due to the price of running this, I did not run the full suite for SOTA models. I did run smaller batches with Opus 4.5 and Fable 5.1 though (20 each), with the results being very human-like (0 and 1 switch). When being prompted to make predictions on what they think the most common answer for random people would be, these models were able to predict keep being the default accurately, in contrast to their displayed behaviour.<br>
+      So awareness of biases making the models change behaviour strongly is also not fully the case in SOTA LLMs, while the displayed biases emerge with enough capability.</p>
+
+    <h2 id="bottle-game-tldr">TLDR</h2>
+    <p>In a simple asymmetrical but mathematically non-deterministic mind game, there is a very strong skew towards humans not changing the status quo and bluffing on an even degree. This stays the same when some surrounding conditions are varied, but changes when the people are asked in a group or have little time to think. Thus for manipulating them/predicting the behaviour exactly, the best thing is to isolate them and actually give them time to think, as this gives more standard results than an immediate answer.<br>
+      In LLMs this trend is reversed for weak models and comes closer and closer to the human behaviour the more powerful the models become, and while awareness of this bias grows, it still persists.</p>
+    <p>If you decide or want to run this experiment or any variant of this on some people, feel free to reach out to me. I would be very happy to add additional data (including from different variants and demographics) to this study and hear about your thoughts!</p>
+      <figure class="bottle-scene">
+      <img src="images/bottle_game.png" alt="A smiling stick figure across a table, with a small bottle at his side and a larger bottle in front of you">
+      <div class="bottle near"><span class="reveal">☠️</span></div>
+      <div class="bottle far"><span class="reveal">🥚</span><span class="reveal count">3/3</span></div>
+    </figure>
+  </article>
+
+  <section id="home">
+    <article class="card" data-article="obsidian">
+      <h2><a href="#obsidian">How I use Obsidian</a></h2>
+      <time datetime="2026-11-24">24 November 2026</time>
+      <p>Throughout my whole life, I have struggled with keeping order to my notes and work. I have never managed to keep all of it in an organised manner that enabled me to find what I needed when I needed and was not a huge pain to keep up all the time.<br>
+        That is, until I learned about <a class="link-external" href="https://obsidian.md">Obsidian</a>, and <a class="link-external" href="https://www.soenkeahrens.de/en/takesmartnotes">how to take smart notes</a>.</p>
+      <ul class="tags"><li>Personal Knowledge Management</li><li>Notetaking</li><li>Obsidian</li><li>Journalling</li><li>Productivity</li></ul>
+    </article>
+    <article class="card" data-article="bottle-game">
+      <h2><a href="#bottle-game">The Bottle Game: Human and LLM biases in a simple adversarial mind game</a></h2>
+      <time datetime="2026-11-24">24 November 2026</time>
+      <p>A killer has two bottles. One of them is poisoned, the other one not. They look identical, he knows which is which. He now hands one of them to you. You have to drink one, if you decline you will die with certainty.<br>
+        But you can <em>choose</em> whether to drink the one he gave you or the one he kept for himself (and he knows that).<br>
+        Which do you choose?<br>
+        There is a very interesting trend to the answers, both for humans and LLMs.</p>
+      <ul class="tags"><li>AI</li><li>Psychology</li><li>Study</li><li>Projects</li><li>People</li></ul>
+    </article>
+  </section>
+  <script>
+    const searchInput = document.getElementById("search");
+    const postList = document.getElementById("home");
+    const textOf = (root, selector) =>
+      [...root.querySelectorAll(selector)]
+        .map((part) => part.textContent.toLowerCase())
+        .join(" ");
+
+    // Reading time after each date, at 200 words per minute.
+    for (const card of document.querySelectorAll(".card")) {
+      const article = document.getElementById(card.dataset.article);
+      const time = card.querySelector("time");
+      if (!article || !time) continue;
+      const words = article.textContent.split(/\s+/).filter(Boolean).length;
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      time.replaceWith(meta);
+      meta.append(time, ` - ${Math.max(1, Math.round(words / 200))} minute read`);
+      article.querySelector("h1").after(meta.cloneNode(true));
+    }
+
+    // Fields in priority order: tags, then subsections, then title, then the rest.
+    const posts = [...document.querySelectorAll(".card")].map((card) => {
+      const article = document.getElementById(card.dataset.article);
+      const subsections = article ? textOf(article, "h2") : "";
+      return {
+        card,
+        fields: [
+          { text: textOf(card, ".tags li"), weight: 4 },
+          { text: subsections, weight: 3 },
+          { text: textOf(card, "h2"), weight: 2 },
+          { text: textOf(card, "time, p"), weight: 1 },
+        ],
+      };
+    });
+
+    // Every word must match somewhere. Each word scores its best field.
+    function scorePost(post, words) {
+      let total = 0;
+      for (const word of words) {
+        const field = post.fields.find(({ text }) => text.includes(word));
+        if (!field) return 0;
+        total += field.weight;
+      }
+      return total;
+    }
+
+    searchInput.addEventListener("input", () => {
+      if (document.querySelector(".post:target")) location.hash = "#home";
+      const words = searchInput.value.toLowerCase().split(/\s+/).filter(Boolean);
+      const ranked = posts
+        .map((post) => ({
+          card: post.card,
+          score: words.length ? scorePost(post, words) : 1,
+        }))
+        .sort((a, b) => b.score - a.score); // Stable, so ties stay newest first.
+      for (const { card, score } of ranked) {
+        card.hidden = score === 0;
+        postList.append(card);
+      }
+    });
+
+    searchInput.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault(); // Keeps the query, which browsers would clear.
+        searchInput.blur();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.metaKey && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        document.getElementById("search").focus();
+      }
+    });
+
+    // In-article jumps: scroll without changing the #hash, which picks the visible post.
+    for (const link of document.querySelectorAll("[data-scroll-to]")) {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        document.getElementById(link.dataset.scrollTo).scrollIntoView();
+      });
+    }
+
+    // Easter egg 1: drag the emblem to uncover the egg beneath it.
+    const logo = document.getElementById("logo");
+    const logoEgg = document.getElementById("logo-egg");
+    let dragStart = null;
+    let dragged = false;
+    logo.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      dragStart = { x: event.clientX, y: event.clientY };
+      dragged = false;
+      logo.setPointerCapture(event.pointerId);
+    });
+    logo.addEventListener("pointermove", (event) => {
+      if (!dragStart) return;
+      const dx = event.clientX - dragStart.x;
+      const dy = event.clientY - dragStart.y;
+      if (!dragged && Math.hypot(dx, dy) < 4) return;
+      dragged = true;
+      logoEgg.classList.add("shown");
+      logo.style.transform = `translate(${dx}px, ${dy}px)`;
+    });
+    // Released: snap back and cover the egg again.
+    const snapBack = () => {
+      dragStart = null;
+      logo.style.transform = "";
+      logoEgg.classList.remove("shown");
+    };
+    logo.addEventListener("pointerup", snapBack);
+    logo.addEventListener("pointercancel", snapBack);
+    logo.addEventListener("click", (event) => {
+      if (dragged) event.preventDefault();
+    });
+
+    // Easter egg 2: the bottles in the Bottle Game drawing.
+    for (const bottle of document.querySelectorAll(".bottle")) {
+      bottle.addEventListener("click", () => bottle.classList.add("open"));
+    }
+
+    // Easter egg 3: the link reloads this same page with ?egg, then becomes plain text.
+    if (new URLSearchParams(location.search).has("egg")) {
+      const found = document.createElement("span");
+      found.textContent = "\u{1F95A} 1/3";
+      document.getElementById("egg-link").replaceWith(found);
+      // Drop ?egg from the URL so a reload shows the normal page again.
+      history.replaceState(null, "", location.pathname + location.hash);
+    }
+  </script>
+</body>
+</html>
