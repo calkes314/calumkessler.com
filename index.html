@@ -349,6 +349,85 @@
     .bottle.open .reveal {
       display: inline;
     }
+
+    /* Mobile / small screens. Desktop above 700px is untouched. */
+    @media (max-width: 700px) {
+      .post, #home {
+        width: auto;
+        margin: 0 18px;
+        padding: 128px 0 64px;
+        overflow-wrap: anywhere;
+      }
+
+      .post h1 { font-size: 30px; margin-bottom: 28px; }
+      .post h1:has(+ .meta), .post h1:has(+ .subtitle) { margin-bottom: 10px; }
+      .post .subtitle, .post .meta { margin-bottom: 28px; }
+      .post .subtitle { font-size: 19px; }
+      .post h2 { font-size: 24px; margin-top: 40px; }
+      .post pre { padding: 12px 14px; font-size: 13px; }
+      .post figure { margin-top: 28px; }
+      .post .bottle-scene { margin-top: 28px; }
+
+      #home { gap: 16px; }
+      .card { padding: 18px; }
+      .card h2 { font-size: 22px; }
+
+      #logo {
+        top: 12px;
+        left: 18px;
+        font-size: 30px;
+        min-width: 44px;
+      }
+
+      #logo-egg { top: 21px; left: 18px; }
+
+      #nav {
+        top: 12px;
+        left: 18px;
+        right: 18px;
+        height: auto;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        font-size: 16px;
+        pointer-events: none;
+      }
+
+      #nav > * { pointer-events: auto; }
+
+      #nav a {
+        order: 1;
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+        margin-left: auto;
+        padding: 0 4px;
+      }
+
+      #search-box {
+        order: 2;
+        flex: 0 0 100%;
+        height: 44px;
+      }
+
+      #search-icon { top: 15px; left: 14px; width: 14px; height: 14px; }
+
+      #search {
+        width: 100%;
+        height: 44px;
+        padding: 0 12px 0 38px;
+        font-size: 16px; /* stops iOS from zooming on focus */
+        border-radius: 6px;
+      }
+    }
+
+    /* Touch screens: no sticky hover highlight on cards. */
+    @media (hover: none) {
+      .card:hover { background: #32323a; }
+      .card:hover h2 { color: inherit; }
+      .card:hover a.link-internal, .card:hover a.link-external { color: inherit; }
+      .card:active { background: #3f3f48; }
+      .post a.link-internal:hover, .post a.link-external:hover { color: inherit; }
+    }
   </style>
 </head>
 <body>
