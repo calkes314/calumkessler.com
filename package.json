@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "scripts": {
+    "dev": "wrangler d1 migrations apply calumkessler-comments --local && wrangler dev --assets .",
+    "deploy": "wrangler d1 migrations apply calumkessler-comments --remote && wrangler deploy",
+    "invite": "node comments/invite.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "4.171.0"
+  }
+}

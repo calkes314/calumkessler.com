@@ -1,0 +1,35 @@
+# Comment backend: a Cloudflare Worker at https://comments.calumkessler.com.
+# The site itself is on GitHub Pages; `npm run dev` serves it locally next to the Worker.
+name = "calumkessler-site-comments"
+main = "comments/worker.js"
+compatibility_date = "2026-11-01"
+routes = [{ pattern = "comments.calumkessler.com", custom_domain = true }]
+workers_dev = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "calumkessler-comments"
+database_id = "76b8630f-5195-43c4-a406-1e2205c9c1df"
+preview_database_id = "local-only" # keeps the local test data from before
+migrations_dir = "comments/migrations"
+
+# Voice notes (max 25 MB each in KV; we cap uploads at 20 MB).
+[[kv_namespaces]]
+binding = "AUDIO"
+id = "1aea8024e402428484bc2e8aee8c2076"
+
+# Short-term rate limits (period must be 10 or 60 seconds).
+[[ratelimits]]
+name = "API_LIMIT"
+namespace_id = "1001"
+simple = { limit = 120, period = 60 }
+
+[[ratelimits]]
+name = "WRITE_LIMIT"
+namespace_id = "1002"
+simple = { limit = 15, period = 60 }
+
+# Transcription (Whisper). Always runs on Cloudflare, also in `wrangler dev` (needs `wrangler login`).
+[ai]
+binding = "AI"
+remote = true
