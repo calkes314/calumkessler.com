@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calum Kessler</title>
+  <link rel="stylesheet" href="comments.css">
   <style>
     @font-face {
       font-family: "Fira Sans";
@@ -16,6 +17,14 @@
     @font-face { font-family: "Fira Sans"; src: url("fonts/fira-sans-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
     @font-face { font-family: "Fira Sans"; src: url("fonts/fira-sans-600.woff2") format("woff2"); font-weight: 600; font-style: normal; }
     @font-face { font-family: "Fraunces"; src: url("fonts/trial/fraunces.woff2") format("woff2"); font-weight: 600; }
+
+    /* Text column: half the window on big screens, but it keeps at least 720px
+       (the width at 1440px) while the side margins shrink, down to 48px each. */
+    :root {
+      --col: min(max(50%, 720px), 100% - 96px);
+      /* Logo and nav sit 1/6 of the column outside it (= 1/6 of the window on big screens). */
+      --nav-inset: max(24px, calc((100% - var(--col)) / 2 - var(--col) / 6));
+    }
 
     html, body {
       margin: 0;
@@ -30,7 +39,7 @@
     .post {
       display: none;
       box-sizing: border-box;
-      width: 50%;
+      width: var(--col);
       margin: 0 auto;
       padding: 112px 0 96px;
       color: #efeff1;
@@ -96,7 +105,7 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
-      width: 50%;
+      width: var(--col);
       margin: 0 auto;
       padding: 112px 0 96px;
       color: #efeff1;
@@ -216,7 +225,7 @@
     #logo {
       position: absolute;
       top: 15px;
-      left: calc(100% / 6 + 3px);
+      left: calc(var(--nav-inset) + 3px);
       height: 44px;
       color: #efeff1;
       text-decoration: none;
@@ -235,7 +244,7 @@
     #logo-egg {
       position: absolute;
       top: 24px;
-      left: calc(100% / 6 + 3px);
+      left: calc(var(--nav-inset) + 3px);
       width: 94px;
       color: #efeff1;
       font-family: "Fira Sans", sans-serif;
@@ -254,7 +263,7 @@
     #nav {
       position: absolute;
       top: 16px;
-      right: calc(100% / 6);
+      right: var(--nav-inset);
       height: 26px;
       display: flex;
       align-items: center;
@@ -737,5 +746,6 @@ In [[Shallow_Neural_Networks]], we have just one Hidden Layer. In [[Deep_Neural_
       history.replaceState(null, "", location.pathname + location.hash);
     }
   </script>
+  <script src="comments.js" defer></script>
 </body>
 </html>
