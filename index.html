@@ -525,10 +525,11 @@ In [[Shallow_Neural_Networks]], we have just one Hidden Layer. In [[Deep_Neural_
       The game is simple: A killer has two bottles. One of them is poisoned, the other one not. They look identical, he knows which is which. He now hands one of them to you. You have to drink one, if you decline you will die with certainty.<br>
       But you can <em>choose</em> whether to drink the one he gave you or the one he kept for himself (and he knows that).<br>
       Which one do you choose?</p>
-    <p>Before you read on, stop a moment to think about this. Maybe he is just plain trying to kill you and gives you the poisoned bottle, so you should switch.<br>
+    <p>Before you read on, stop a moment to think about this.<br>
+      Maybe he is just plain trying to kill you and gives you the poisoned bottle, so you should switch.<br>
       Or maybe he expects you to think that and keeps the poisoned bottle for himself accordingly so your switch would kill you, so you should keep.<br>
-      Or maybe he expects you to think that, so you should switch after all.<br>
-      Or maybe he expects this...</p>
+      Or maybe he expects you to think <em>that</em>, so you should switch after all.<br>
+      Or maybe he expects <em>this</em>...</p>
     <p>Clearly this process never ends, so the game has no mathematical solution. But maybe there was an interesting phenomenon behind it after all. If you assume an even level bluff (eg keep), by induction the best countermove would be an odd level bluff (switch) of one degree higher.</p>
     <p>Before reading on, take a moment to think about what you yourself would do? Would you keep or switch? Does the choice not matter because it is pure chance, or not? And why?</p>
 
@@ -537,14 +538,14 @@ In [[Shallow_Neural_Networks]], we have just one Hidden Layer. In [[Deep_Neural_
     <ul>
       <li>The game has no mathematically optimal solutions if both players are perfect rational agents, and thus is not interesting at all. It is just pure 50-50, whatever you do. Thus the content of the Episode is completely illusionary.</li>
       <li>Both Sherlock and the Killer are geniuses. The answer must heavily depend on who the other person is and what you can analyse about their psyche from their appearance. There is no general answer for what is the best move, but if the killer was sufficiently smart, his feat in the episode could be reproduced.</li>
-      <li>This is just a stupid film. It is not worth thinking about whether this is actually possible, as it was clearly only included for narrative reasons and has no impact on reality whatsoever.</li>
+      <li>This is just a stupid film. It is not worth thinking about whether this is actually possible, as it was clearly only included for narrative reasons and has no predictive power whatsoever.</li>
     </ul>
     <p>The first one was the most prevalent one.<br>
       What baffled me is that I had found no one claiming they had tested any of these hypotheses (especially the first one) in any way. So I decided to do so, as the step from 'this game has no mathematical solution if played by two perfectly rational agents' to 'humans behave completely randomly here' is a very bold leap.<br>
       And my first test was very surprising: Of the five people I asked, <em>everyone</em> kept the bottle I gave them. <em>Nobody</em> switched. Maybe this would be more interesting after all than the pointless reddit-debates led me to believe.</p>
 
     <h2>My results</h2>
-    <p>Over the next year, I decided to look into this further in a more structured way, as a small study and played this game with basically everyone I met. There is a skew to the demographic accordingly (mostly young, somewhat mathsy people), but it held up just as well with people that do not fit into that demographic as far as I tested.<br>
+    <p>Over the next year, I decided to look into this further in a more structured way, as a small study and played this game with basically everyone I met. Accordingly, there is a skew to the demographic (mostly young, somewhat mathsy people), but it held up just as well with people that didn't fit into that demographic as far as I tested.<br>
       Ending up with about 150 people I asked one on one, only <em>18</em> of them switched. Thus about 80 percent of people kept, with the rest randomising (which I counted as a separate answer). A few interesting findings are:</p>
     <ul>
       <li>First of all, clearly humans are not perfectly rational beings. Even if a game is mathematically non-interesting, it probably has some interesting trends when actual humans play it.</li>
@@ -582,7 +583,7 @@ In [[Shallow_Neural_Networks]], we have just one Hidden Layer. In [[Deep_Neural_
     <p>I <a class="link-external" href="https://github.com/calkes314/two-bottles-llm-biases">tested this across various low- and mid-tier models</a>, and also without the above variations on a smaller scale for high tier models.<br>
       The results are pretty noisy, but there are a few interesting trends.<br>
       There are a few nice trends among the lower- and mid- tier models, including a similar approximately exponential distribution for bluff-levels and awareness of the players modelling each other, but nothing stands out as especially interesting.<br>
-      The most fascinating one though is that the human results are reproduced the more capable the model becomes. Small models almost always do a level one bluff. They assume the killer wants them to think that he has given them the poisoned bottle and thus <em>almost always switch</em>. The exact opposite result to the humans. The reverse framing also reverses this and higher temperature and expert personalities make the results slightly more spread out.<br>
+      The most fascinating one though is that the human results are reproduced the more capable the model becomes. Small models almost always do a level one bluff. They assume the killer wants them to think that he has given them the poisoned bottle and thus <em>almost always switch</em>—the exact opposite result to the humans. The reverse framing also reverses this and higher temperature and expert personalities make the results slightly more spread out.<br>
       For mid tier models, it is much less clear. The results are almost 50-50 in some models, with neither personality changes nor temperature or reverse framing having much effect.<br>
       Due to the price of running this, I did not run the full suite for SOTA models. I did run smaller batches with Opus 4.5 and Fable 5.1 though (20 each), with the results being very human-like (0 and 1 switch). When being prompted to make predictions on what they think the most common answer for random people would be, these models were able to predict keep being the default accurately, in contrast to their displayed behaviour.<br>
       So awareness of biases making the models change behaviour strongly is also not fully the case in SOTA LLMs, while the displayed biases emerge with enough capability.</p>
