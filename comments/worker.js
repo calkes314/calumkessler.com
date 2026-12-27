@@ -103,9 +103,10 @@ async function route(request, env, ctx, url) {
     const rest = parts.slice(2).join("/");
     if (rest === "" && method === "PATCH") return json(await editComment(request, env, id, me));
     if (rest === "" && method === "DELETE") return json(await deleteComment(env, id, me));
+    if (rest === "public" && method === "POST") return json(await setPublic(request, env, id, me));
     if (rest === "history" && method === "GET") return json(await commentHistory(env, id, me));
     if (rest === "reactions" && method === "POST") return json(await toggleReaction(request, env, id, me));
-    if (rest === "audio" && method === "GET") return audio(env, id);
+    if (rest === "audio" && method === "GET") return audio(env, id, me);
   }
 
   throw new HttpError(404, "Not found");
@@ -156,9 +157,32 @@ async function joinGroup(request, env) {
 
 const isoTime = (sqliteTime) => (sqliteTime ? sqliteTime.replace(" ", "T") + "Z" : null);
 
-async function getComment(env, id) {
+// Which of a post's comments this person may see. Calum sees everything. Others see general
+// comments, public highlight threads, their own comments, what those reply to, and all replies below them.
+function visibleIds(comments, me) {
+  if (me.is_admin) return new Set(comments.map((c) => c.id));
+  const byId = new Map(comments.map((c) => [c.id, c]));
+  const ids = new Set();
+  for (const comment of comments) {
+    const chain = []; // the comment itself, its parent, ..., the first comment of the thread
+    for (let c = comment; c; c = byId.get(c.parent_id)) chain.push(c);
+    const root = chain[chain.length - 1];
+    if (!root.anchor || root.public || chain.some((c) => c.user_id === me.id)) ids.add(comment.id);
+    if (comment.user_id === me.id) for (const c of chain) ids.add(c.id);
+  }
+  return ids;
+}
+
+// Comments this person may not see look the same as ones that don't exist.
+async function getComment(env, id, me) {
   const comment = await env.DB.prepare("SELECT * FROM comments WHERE id = ?").bind(id).first();
   if (!comment) throw new HttpError(404, "Comment not found");
+  if (!me.is_admin) {
+    const { results } = await env.DB.prepare("SELECT id, parent_id, user_id, anchor, public FROM comments WHERE post = ?")
+      .bind(comment.post)
+      .all();
+    if (!visibleIds(results, me).has(id)) throw new HttpError(404, "Comment not found");
+  }
   return comment;
 }
 
@@ -194,7 +218,9 @@ async function listComments(env, post, me) {
     .all();
   const reactions = await reactionsFor(env, "c.post = ?", post, me);
 
-  return results.map((c) => {
+  const ids = visibleIds(results, me);
+
+  return results.filter((c) => ids.has(c.id)).map((c) => {
     const base = {
       id: c.id,
       parentId: c.parent_id,
@@ -208,6 +234,7 @@ async function listComments(env, post, me) {
       body: c.body,
       author: { id: c.user_id, name: c.name, isAdmin: !!c.author_is_admin },
       mine: c.user_id === me.id,
+      public: me.is_admin ? !!c.public : undefined, // only Calum sees the setting
       editedAt: isoTime(c.edited_at),
       editCount: c.edit_count,
       audio: c.audio_key ? { seconds: c.audio_seconds } : null,
@@ -261,7 +288,7 @@ async function createComment(request, env, ctx, post, me) {
   let parentId = null;
   if (form.get("parentId")) {
     parentId = Number(form.get("parentId"));
-    const parent = await getComment(env, parentId);
+    const parent = await getComment(env, parentId, me);
     if (parent.post !== post || parent.deleted) throw new HttpError(400, "Can't reply to that comment");
   }
   const anchor = !parentId && form.get("anchor") ? cleanAnchor(form.get("anchor")) : null;
@@ -317,7 +344,7 @@ async function transcribe(env, id, audioBytes) {
 }
 
 async function editComment(request, env, id, me) {
-  const comment = await getComment(env, id);
+  const comment = await getComment(env, id, me);
   if (comment.deleted) throw new HttpError(404, "Comment not found");
   if (comment.user_id !== me.id) throw new HttpError(403, "You can only edit your own comments");
   const { body: raw } = await request.json();
@@ -334,7 +361,7 @@ async function editComment(request, env, id, me) {
 
 async function deleteComment(env, id, me) {
   if (!me.is_admin) throw new HttpError(403, "Only Calum can delete comments");
-  const comment = await getComment(env, id);
+  const comment = await getComment(env, id, me);
   if (comment.audio_key) await env.AUDIO.delete(comment.audio_key);
   await env.DB.batch([
     env.DB.prepare(
@@ -349,7 +376,7 @@ async function deleteComment(env, id, me) {
 
 async function commentHistory(env, id, me) {
   if (!me.is_admin) throw new HttpError(403, "Only Calum can see edit history");
-  const comment = await getComment(env, id);
+  const comment = await getComment(env, id, me);
   const { results } = await env.DB.prepare(
     "SELECT body, replaced_at FROM comment_edits WHERE comment_id = ? ORDER BY id",
   )
@@ -361,10 +388,20 @@ async function commentHistory(env, id, me) {
   };
 }
 
+async function setPublic(request, env, id, me) {
+  if (!me.is_admin) throw new HttpError(403, "Only Calum can make comments public");
+  const { public: value } = await request.json();
+  if (typeof value !== "boolean") throw new HttpError(400, "public must be true or false");
+  const comment = await getComment(env, id, me);
+  if (!comment.anchor) throw new HttpError(400, "Only comments on a passage can be public or private");
+  await env.DB.prepare("UPDATE comments SET public = ? WHERE id = ?").bind(value ? 1 : 0, id).run();
+  return { ok: true, public: value };
+}
+
 async function toggleReaction(request, env, id, me) {
   const { emoji } = await request.json();
   if (!EMOJI.includes(emoji)) throw new HttpError(400, "Unknown reaction");
-  const comment = await getComment(env, id);
+  const comment = await getComment(env, id, me);
   if (comment.deleted) throw new HttpError(404, "Comment not found");
   const { meta } = await env.DB.prepare(
     "DELETE FROM reactions WHERE comment_id = ? AND user_id = ? AND emoji = ?",
@@ -380,8 +417,8 @@ async function toggleReaction(request, env, id, me) {
   return { reactions: reactions.get(id) || [] };
 }
 
-async function audio(env, id) {
-  const comment = await getComment(env, id);
+async function audio(env, id, me) {
+  const comment = await getComment(env, id, me);
   if (comment.deleted || !comment.audio_key) throw new HttpError(404, "No voice note");
   const stream = await env.AUDIO.get(comment.audio_key, "stream");
   if (!stream) throw new HttpError(404, "No voice note");

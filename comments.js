@@ -73,6 +73,89 @@
   const STOP_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5" fill="currentColor" stroke="none"></rect></svg>';
   const MIC_ICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8.5" rx="2.5"></rect><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5V15"></path></svg>';
 
+  // ---------- markdown ----------
+  // A small Markdown subset, built as DOM nodes (never innerHTML), so comments can't inject HTML.
+  // Blocks: paragraphs, ``` code, # headings, > quotes, - / 1. lists. Inline: **bold**, *italic*,
+  // ~~strike~~, `code`, [text](url), bare URLs. Only http(s) and mailto links are made clickable.
+  const INLINE = /\\([\\`*_~\[\]()#>-])|`([^`]+)`|\*\*(.+?)\*\*|__(.+?)__|~~(.+?)~~|\*(?!\s)(.+?)\*|(?<![\w])_(?!\s)(.+?)_(?![\w])|\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|(https?:\/\/(?:[^\s<()]|\([^\s<()]*\))*(?:[^\s<.,;:!?()'"]|\([^\s<()]*\)))/g;
+
+  function safeHref(url) {
+    try {
+      const u = new URL(url, location.href);
+      return ["http:", "https:", "mailto:"].includes(u.protocol) ? u.href : null;
+    } catch { return null; }
+  }
+
+  function mdLink(children, url) {
+    const href = safeHref(url);
+    if (!href) return children;
+    return el("a", { href, target: "_blank", rel: "noopener noreferrer nofollow", class: "link-external" }, ...children);
+  }
+
+  // Inside a link's text, links are not parsed again (no nested links).
+  function mdInline(text, links = true) {
+    const out = [];
+    let last = 0;
+    for (const m of text.matchAll(INLINE)) {
+      if (m.index > last) out.push(text.slice(last, m.index));
+      last = m.index + m[0].length;
+      const [, esc, code, b1, b2, strike, i1, i2, label, url, bare] = m;
+      if (esc) out.push(esc);
+      else if (code) out.push(el("code", { text: code }));
+      else if (b1 || b2) out.push(el("strong", {}, ...mdInline(b1 || b2, links)));
+      else if (strike) out.push(el("del", {}, ...mdInline(strike, links)));
+      else if (i1 || i2) out.push(el("em", {}, ...mdInline(i1 || i2, links)));
+      else if (!links) out.push(m[0]);
+      else if (label) out.push(mdLink(mdInline(label, false), url));
+      else if (bare) out.push(mdLink([bare], bare));
+    }
+    if (last < text.length) out.push(text.slice(last));
+    return out;
+  }
+
+  // Lines of one paragraph keep their line breaks, as in a plain-text comment.
+  const mdLines = (lines) => lines.flatMap((line, i) => (i ? [el("br"), ...mdInline(line)] : mdInline(line)));
+
+  function markdown(source) {
+    const lines = source.replace(/\r\n?/g, "\n").split("\n");
+    const blocks = [];
+    let i = 0;
+    const isList = (line) => /^\s*([-*+]|\d+[.)])\s+/.test(line);
+    const isSpecial = (line) => /^\s*(```|#{1,6}\s|>|$)/.test(line) || isList(line);
+    while (i < lines.length) {
+      const line = lines[i];
+      if (/^\s*$/.test(line)) { i++; continue; }
+      if (/^\s*```/.test(line)) {
+        const code = [];
+        for (i++; i < lines.length && !/^\s*```/.test(lines[i]); i++) code.push(lines[i]);
+        i++;
+        blocks.push(el("pre", {}, el("code", { text: code.join("\n") })));
+      } else if (/^\s*#{1,6}\s/.test(line)) {
+        blocks.push(el("p", { class: "ck-md-heading" }, ...mdInline(line.replace(/^\s*#+\s+/, ""))));
+        i++;
+      } else if (/^\s*>/.test(line)) {
+        const quote = [];
+        for (; i < lines.length && /^\s*>/.test(lines[i]); i++) quote.push(lines[i].replace(/^\s*>\s?/, ""));
+        blocks.push(el("blockquote", {}, ...markdown(quote.join("\n"))));
+      } else if (isList(line)) {
+        const ordered = /^\s*\d/.test(line);
+        const items = [];
+        for (; i < lines.length && (isList(lines[i]) || (/^\s+\S/.test(lines[i]) && items.length)); i++) {
+          if (isList(lines[i])) items.push([lines[i].replace(/^\s*([-*+]|\d+[.)])\s+/, "")]);
+          else items[items.length - 1].push(lines[i].trim());
+        }
+        const start = ordered ? parseInt(line, 10) : null;
+        blocks.push(el(ordered ? "ol" : "ul", { start: start && start !== 1 ? start : null },
+          items.map((item) => el("li", {}, ...mdLines(item)))));
+      } else {
+        const para = [];
+        for (; i < lines.length && (para.length === 0 || !isSpecial(lines[i])); i++) para.push(lines[i]);
+        blocks.push(el("p", {}, ...mdLines(para)));
+      }
+    }
+    return blocks;
+  }
+
   // ---------- text anchoring ----------
 
   // All text of a post (excluding the comment UI), with each text node's offset.
@@ -191,7 +274,7 @@
   // Text box + voice note button, used everywhere a comment is written.
   function composer({ placeholder, submitLabel = "Comment", initial = "", allowAudio = true, onSubmit, onCancel }) {
     let voice = null;
-    const textarea = el("textarea", { class: "ck-input", rows: 1, placeholder });
+    const textarea = el("textarea", { class: "ck-input", rows: 1, placeholder, title: "Markdown works · Cmd/Ctrl+Enter to send" });
     textarea.value = initial;
     const grow = () => {
       textarea.style.height = "auto";
@@ -296,7 +379,13 @@
       error,
     );
     // Esc leaves the box: cancels it if it can be cancelled, otherwise just unfocuses it.
+    // Cmd+Enter (Mac) or Ctrl+Enter submits.
     node.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !event.isComposing) {
+        event.preventDefault();
+        if (!submit.disabled) submit.click();
+        return;
+      }
       if (event.key !== "Escape") return;
       event.preventDefault();
       event.stopPropagation();
@@ -581,6 +670,7 @@
       { class: "ck-head" },
       el("span", { class: "ck-name", text: comment.author.name }),
       comment.author.isAdmin && el("span", { class: "ck-author-tag", text: "author" }),
+      comment.public && el("span", { class: "ck-public-tag", text: "public" }),
       el("span", { class: "ck-date", text: formatDate(comment.createdAt) }),
     );
     if (comment.editedAt) {
@@ -591,7 +681,7 @@
       );
     }
 
-    const body = el("div", { class: "ck-body", text: comment.body });
+    const body = el("div", { class: "ck-body ck-md" }, ...markdown(comment.body || ""));
     node.append(head);
     if (comment.body) node.append(body);
     if (comment.audio) node.append(voiceNode(comment));
@@ -639,6 +729,18 @@
             if (body.isConnected) body.replaceWith(box.node);
             else head.after(box.node);
             box.focus();
+          },
+        }),
+      );
+    }
+    // Highlight threads are private unless Calum makes them public; replies follow the first comment.
+    if (me.isAdmin && comment.anchor) {
+      actions.append(
+        el("button", {
+          class: "ck-link", type: "button", text: comment.public ? "Make private" : "Make public",
+          onclick: async () => {
+            await api(`/api/comments/${comment.id}/public`, { method: "POST", json: { public: !comment.public } });
+            await load(view);
           },
         }),
       );
